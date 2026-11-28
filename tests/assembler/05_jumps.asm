@@ -1,0 +1,6 @@
+; Jumps and calls
+
+JP 0x200
+JP 0xABC
+CALL 0x300
+JP V0, 0x400
