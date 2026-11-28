@@ -1,0 +1,6 @@
+; EXPECTED FAILURE: Invalid ORG value 'LATER'
+
+    ORG LATER
+    CLS
+LATER:
+    RET

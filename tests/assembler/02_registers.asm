@@ -1,0 +1,11 @@
+; Register instructions
+
+LD V0, V1
+LD V2, V3
+ADD V4, V5
+OR V6, V7
+AND V8, V9
+XOR VA, VB
+SUB VC, VD
+SHR VE
+SHL VF

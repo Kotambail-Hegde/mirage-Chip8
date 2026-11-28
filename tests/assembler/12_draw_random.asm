@@ -1,0 +1,7 @@
+; RND and DRW
+
+RND V0, 0xFF
+RND VA, 0x0F
+DRW V0, V1, 5
+DRW VA, VB, 15
+DRW V2, V3, 0

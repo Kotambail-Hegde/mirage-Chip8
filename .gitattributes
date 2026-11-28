@@ -1,0 +1,2 @@
+*.ref binary
+tests/assembler/23_whitespace.asm -text
