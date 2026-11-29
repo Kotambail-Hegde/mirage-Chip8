@@ -1,0 +1,4 @@
+; EXPECTED FAILURE: ORG 0x1000 is outside 0x200-0xFFF
+
+    ORG 0x1000
+    CLS

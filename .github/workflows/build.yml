@@ -1,0 +1,102 @@
+name: Build
+
+on:
+  push:
+  schedule:
+    - cron: '0 2 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  native:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            exe: build/mc8
+            files: build/mc8 build/libmc8.so
+          - name: windows-x64
+            os: windows-latest
+            exe: build/Release/mc8.exe
+            files: build/Release/mc8.exe build/Release/mc8.dll
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        shell: bash
+        run: ${{ matrix.exe }} -test
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          cp ${{ matrix.files }} dist/
+          cd dist
+          cmake -E tar cf ../mirage-chip8-${{ matrix.name }}.zip --format=zip -- *
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mirage-chip8-${{ matrix.name }}
+          path: mirage-chip8-${{ matrix.name }}.zip
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mirage-chip8-${{ matrix.name }}.zip
+
+  wasm:
+    name: emscripten
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+          actions-cache-folder: emsdk-cache
+
+      - name: Configure
+        run: emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --target mirage_chip8_cli --parallel
+
+      - name: Package
+        run: |
+          mkdir dist
+          cp build/mc8.js build/mc8.wasm dist/
+          cd dist
+          cmake -E tar cf ../mirage-chip8-wasm.zip --format=zip -- *
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mirage-chip8-wasm
+          path: mirage-chip8-wasm.zip
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mirage-chip8-wasm.zip

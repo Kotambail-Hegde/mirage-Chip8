@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ref binary
+*.ch8 binary
+*.bat text eol=crlf
+tests/assembler/23_whitespace.asm -text
