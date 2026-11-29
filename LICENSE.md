@@ -2,7 +2,7 @@
 
 © 2026 Saurabh S. Hegde  
 All Rights Reserved.  
-Homepage: https://kotambail-hegde.github.io/Masquerade-Emulator
+Homepage: https://kotambail-hegde.github.io/mirage-Chip8
 
 ---
 
