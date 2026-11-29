@@ -29,26 +29,18 @@ If `-o` is not given, the output is the input name with a `.ch8` extension.
 
 Log levels: `-q` errors only, default is errors/warnings/info, `-v` verbose, `-vv` debug.
 
-## Assembler
+## Assembler features
 
-The output is a flat binary that loads at 0x200, and the first byte of the file is address 0x200.
-
-Syntax:
-- `;` starts a comment
-- Labels: `NAME:`. Several per line are allowed, and the instruction can follow on the same line. Names are case-sensitive.
-- Numbers: decimal, `0x12`, `$12`, `0b1010`
-- Mnemonics are uppercase. Registers, `I` and `[I]` are case-insensitive.
-- `NAME EQU value` defines a constant (numeric literal only)
-- `DB v, v, ...` emits bytes
-- `DW v, v, ...` emits 16-bit words, big-endian
-- `ORG addr` sets the address for the lines after it. It must be between 0x200 and 0xFFF and alone on its line. Gaps are zero-filled and overlapping code or data is an error.
-- `.include "file"` splices the file in place, relative to the including file. Circular includes are rejected.
-
-Instructions: `CLS`, `RET`, `JP addr`, `JP V0, addr`, `CALL`, `SE`, `SNE`, `LD Vx, byte`, `LD Vx, Vy`, `LD I, addr`, `LD Vx, [I]`, `LD [I], Vx`, `ADD Vx, byte`, `ADD Vx, Vy`, `OR`, `AND`, `XOR`, `SUB`, `SHR`, `SHL`, `RND`, `DRW`, `SKP`, `SKNP`.
-
-Two passes: pass 1 finds labels and constants and works out each line's address, pass 2 resolves symbols and encodes.
-
-Errors print as `file:line: message`.
+- Most of the CHIP-8 instruction set (the rest is under To do)
+- Labels, including forward references
+- Constants with `EQU`
+- Data with `DB` and `DW`
+- `ORG`, with overlap detection
+- `.include` files
+- Decimal, hex (`0x12`, `$12`) and binary (`0b1010`) numbers
+- Error messages with file and line number
+- Log levels, from quiet to debug
+- Built-in regression tests
 
 ## Tests
 
@@ -71,8 +63,3 @@ Assembler:
 - Include-once, so the same file can be included twice
 - Share the duplicated operand matchers (`LD`/`ADD`/`SE`/`SNE` register and immediate forms)
 - Expected-failure tests only check that assembly fails, not which error
-
-Project:
-- Interpreter
-- Disassembler
-- Plugin interface
