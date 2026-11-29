@@ -1,0 +1,8 @@
+; SYS, SUBN, LD Vx K, LD ST, LD F, LD B
+
+SYS 0x123
+SUBN V1, V2
+LD V3, K
+LD ST, V4
+LD F, V5
+LD B, V6

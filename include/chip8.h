@@ -72,6 +72,10 @@ private:
     static bool matchLDLoadDelayTimer(const std::vector<std::string>& operands);
     static bool matchLDLoadIndirect(const std::vector<std::string>& operands);
     static bool matchLDStoreIndirect(const std::vector<std::string>& operands);
+    static bool matchLDLoadSoundTimer(const std::vector<std::string>& operands);
+    static bool matchLDKey(const std::vector<std::string>& operands);
+    static bool matchLDFont(const std::vector<std::string>& operands);
+    static bool matchLDBcd(const std::vector<std::string>& operands);
 
     static bool matchADDImmediate(const std::vector<std::string>& operands);
     static bool matchADDRegister(const std::vector<std::string>& operands);
@@ -87,6 +91,7 @@ private:
 
     static bool encodeCLS(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeRET(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
+    static bool encodeSYS(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeJP(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeCALL(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeSE(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
@@ -97,6 +102,7 @@ private:
     static bool encodeAND(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeXOR(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeSUB(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
+    static bool encodeSUBN(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeSHR(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeSHL(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeRND(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
@@ -115,6 +121,10 @@ private:
 
         { "RET",  {
             { 0x00EE, 0, 0, nullptr, &Chip8::encodeRET }
+        } },
+
+        { "SYS",  {
+            { 0x0000, 1, 1, nullptr, &Chip8::encodeSYS }
         } },
 
         { "JP",   {
@@ -142,6 +152,10 @@ private:
             { 0xA000, 2, 2, &Chip8::matchLDIndex,           &Chip8::encodeLD },
             { 0xF007, 2, 2, &Chip8::matchLDReadDelayTimer,  &Chip8::encodeLD },
             { 0xF015, 2, 2, &Chip8::matchLDLoadDelayTimer,  &Chip8::encodeLD },
+            { 0xF018, 2, 2, &Chip8::matchLDLoadSoundTimer,  &Chip8::encodeLD },
+            { 0xF00A, 2, 2, &Chip8::matchLDKey,             &Chip8::encodeLD },
+            { 0xF029, 2, 2, &Chip8::matchLDFont,            &Chip8::encodeLD },
+            { 0xF033, 2, 2, &Chip8::matchLDBcd,             &Chip8::encodeLD },
             { 0xF065, 2, 2, &Chip8::matchLDLoadIndirect,    &Chip8::encodeLD },
             { 0xF055, 2, 2, &Chip8::matchLDStoreIndirect,   &Chip8::encodeLD }
         } },
@@ -166,6 +180,10 @@ private:
 
         { "SUB",  {
             { 0x8005, 2, 2, nullptr, &Chip8::encodeSUB }
+        } },
+
+        { "SUBN", {
+            { 0x8007, 2, 2, nullptr, &Chip8::encodeSUBN }
         } },
 
         { "SHR",  {

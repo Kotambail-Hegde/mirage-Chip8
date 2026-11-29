@@ -64,6 +64,12 @@ Log levels: `-q` errors only, default is errors/warnings/info, `-v` verbose, `-v
 | `LD [I], Vx` | Fx55 |
 | `LD Vx, DT` | Fx07 |
 | `LD DT, Vx` | Fx15 |
+| `LD ST, Vx` | Fx18 |
+| `LD Vx, K` | Fx0A |
+| `LD F, Vx` | Fx29 |
+| `LD B, Vx` | Fx33 |
+| `SUBN Vx, Vy` | 8xy7 |
+| `SYS addr` | 0nnn |
 | `ADD Vx, byte` | 7xkk |
 | `ADD Vx, Vy` | 8xy4 |
 | `ADD I, Vx` | Fx1E |
@@ -120,8 +126,6 @@ mc8 -test 12       # one test
 ## To do
 
 Assembler:
-- `SYS`, `SUBN`
-- `LD Vx, K`, `LD ST, Vx`, `LD F, Vx`, `LD B, Vx`
 - Expressions in `EQU` (`A EQU B + 1`)
 - Include-once, so the same file can be included twice
 - Share the duplicated operand matchers (`LD`/`ADD`/`SE`/`SNE` register and immediate forms)

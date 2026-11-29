@@ -89,6 +89,31 @@ static bool isMemoryIndex(const std::string& operand)
         operand[2] == ']';
 }
 
+static bool isSoundTimer(const std::string& operand)
+{
+    return operand.size() == 2 &&
+        std::toupper(static_cast<unsigned char>(operand[0])) == 'S' &&
+        std::toupper(static_cast<unsigned char>(operand[1])) == 'T';
+}
+
+static bool isKey(const std::string& operand)
+{
+    return operand.size() == 1 &&
+        std::toupper(static_cast<unsigned char>(operand[0])) == 'K';
+}
+
+static bool isFont(const std::string& operand)
+{
+    return operand.size() == 1 &&
+        std::toupper(static_cast<unsigned char>(operand[0])) == 'F';
+}
+
+static bool isBcd(const std::string& operand)
+{
+    return operand.size() == 1 &&
+        std::toupper(static_cast<unsigned char>(operand[0])) == 'B';
+}
+
 // OPERAND PARSING HELPERS
 
 static bool parseRegister(const std::string& operand, uint16_t& index)
@@ -639,7 +664,8 @@ bool Chip8::matchLDImmediate(const std::vector<std::string>& operands)
         !isRegister(operands[1]) &&
         !isIndexRegister(operands[1]) &&
         !isMemoryIndex(operands[1]) &&
-        !isDelayTimer(operands[1]);
+        !isDelayTimer(operands[1]) &&
+        !isKey(operands[1]);
 }
 
 bool Chip8::matchLDRegister(const std::vector<std::string>& operands)
@@ -685,6 +711,38 @@ bool Chip8::matchLDStoreIndirect(const std::vector<std::string>& operands)
 {
     return operands.size() == 2 &&
         isMemoryIndex(operands[0]) &&
+        isRegister(operands[1]);
+}
+
+// LD ST, Vx
+bool Chip8::matchLDLoadSoundTimer(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isSoundTimer(operands[0]) &&
+        isRegister(operands[1]);
+}
+
+// LD Vx, K
+bool Chip8::matchLDKey(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isRegister(operands[0]) &&
+        isKey(operands[1]);
+}
+
+// LD F, Vx
+bool Chip8::matchLDFont(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isFont(operands[0]) &&
+        isRegister(operands[1]);
+}
+
+// LD B, Vx
+bool Chip8::matchLDBcd(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isBcd(operands[0]) &&
         isRegister(operands[1]);
 }
 
@@ -768,6 +826,16 @@ bool Chip8::encodeRET(
 {
     opcode = baseOpcode;
     return true;
+}
+
+bool Chip8::encodeSYS(
+    uint16_t baseOpcode,
+    const std::vector<std::string>& operands,
+    uint16_t& opcode
+)
+{
+    // SYS addr -> 0nnn
+    return encodeAddress(baseOpcode, operands, opcode);
 }
 
 bool Chip8::encodeJP(
@@ -895,6 +963,66 @@ bool Chip8::encodeLD(
         return true;
     }
 
+    case 0xF018: // LD ST, Vx -> Fx18
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !isSoundTimer(operands[0]) ||
+            !parseRegister(operands[1], x))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
+    case 0xF00A: // LD Vx, K -> Fx0A
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !parseRegister(operands[0], x) ||
+            !isKey(operands[1]))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
+    case 0xF029: // LD F, Vx -> Fx29
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !isFont(operands[0]) ||
+            !parseRegister(operands[1], x))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
+    case 0xF033: // LD B, Vx -> Fx33
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !isBcd(operands[0]) ||
+            !parseRegister(operands[1], x))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
     case 0xF065: // LD Vx, [I] -> Fx65
     {
         uint16_t x = 0;
@@ -1001,6 +1129,16 @@ bool Chip8::encodeSUB(
 )
 {
     // SUB Vx, Vy -> 8xy5
+    return encodeRegisterPair(baseOpcode, operands, opcode);
+}
+
+bool Chip8::encodeSUBN(
+    uint16_t baseOpcode,
+    const std::vector<std::string>& operands,
+    uint16_t& opcode
+)
+{
+    // SUBN Vx, Vy -> 8xy7
     return encodeRegisterPair(baseOpcode, operands, opcode);
 }
 
