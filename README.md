@@ -126,6 +126,5 @@ mc8 -test 12       # one test
 ## To do
 
 Assembler:
-- Expressions in `EQU` (`A EQU B + 1`)
 - Include-once, so the same file can be included twice
 - Expected-failure tests only check that assembly fails, not which error

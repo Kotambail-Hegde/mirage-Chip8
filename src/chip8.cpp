@@ -182,6 +182,235 @@ static bool parseNumber(
 
 // ENCODING HELPERS
 
+class ExpressionParser
+{
+public:
+    ExpressionParser(
+        const std::string& text,
+        const std::unordered_map<std::string, uint16_t>& symbols
+    )
+        : text(text), symbols(symbols)
+    {}
+
+    bool evaluate(int64_t& result, std::string& error)
+    {
+        position = 0;
+
+        if (!parseSum(result))
+        {
+            error = message;
+            return false;
+        }
+
+        skipSpaces();
+
+        if (position != text.size())
+        {
+            error = "Unexpected '" + std::string(1, text[position]) + "'";
+            return false;
+        }
+
+        return true;
+    }
+
+private:
+    const std::string& text;
+    const std::unordered_map<std::string, uint16_t>& symbols;
+    size_t position = 0;
+    std::string message;
+
+    void skipSpaces()
+    {
+        while (position < text.size() &&
+            (text[position] == ' ' || text[position] == '\t'))
+        {
+            ++position;
+        }
+    }
+
+    bool parseSum(int64_t& value)
+    {
+        if (!parseProduct(value))
+            return false;
+
+        while (true)
+        {
+            skipSpaces();
+
+            if (position >= text.size() ||
+                (text[position] != '+' && text[position] != '-'))
+            {
+                return true;
+            }
+
+            const char op = text[position++];
+            int64_t right = 0;
+
+            if (!parseProduct(right))
+                return false;
+
+            value = (op == '+') ? value + right : value - right;
+        }
+    }
+
+    bool parseProduct(int64_t& value)
+    {
+        if (!parseUnary(value))
+            return false;
+
+        while (true)
+        {
+            skipSpaces();
+
+            if (position >= text.size() ||
+                (text[position] != '*' &&
+                    text[position] != '/' &&
+                    text[position] != '%'))
+            {
+                return true;
+            }
+
+            const char op = text[position++];
+            int64_t right = 0;
+
+            if (!parseUnary(right))
+                return false;
+
+            if (op == '*')
+            {
+                value *= right;
+            }
+            else if (right == 0)
+            {
+                message = "Division by zero";
+                return false;
+            }
+            else
+            {
+                value = (op == '/') ? value / right : value % right;
+            }
+        }
+    }
+
+    bool parseUnary(int64_t& value)
+    {
+        skipSpaces();
+
+        if (position < text.size() &&
+            (text[position] == '-' || text[position] == '+'))
+        {
+            const char op = text[position++];
+
+            if (!parseUnary(value))
+                return false;
+
+            if (op == '-')
+                value = -value;
+
+            return true;
+        }
+
+        return parsePrimary(value);
+    }
+
+    bool parsePrimary(int64_t& value)
+    {
+        skipSpaces();
+
+        if (position >= text.size())
+        {
+            message = "Unexpected end of expression";
+            return false;
+        }
+
+        if (text[position] == '(')
+        {
+            ++position;
+
+            if (!parseSum(value))
+                return false;
+
+            skipSpaces();
+
+            if (position >= text.size() || text[position] != ')')
+            {
+                message = "Missing ')'";
+                return false;
+            }
+
+            ++position;
+            return true;
+        }
+
+        const size_t start = position;
+
+        while (position < text.size() &&
+            (std::isalnum(static_cast<unsigned char>(text[position])) ||
+                text[position] == '_' ||
+                text[position] == '$'))
+        {
+            ++position;
+        }
+
+        if (position == start)
+        {
+            message = "Unexpected '" + std::string(1, text[position]) + "'";
+            return false;
+        }
+
+        const std::string token = text.substr(start, position - start);
+        const unsigned char first = static_cast<unsigned char>(token[0]);
+
+        if (std::isalpha(first) || first == '_')
+        {
+            const auto it = symbols.find(token);
+
+            if (it == symbols.end())
+            {
+                message = "Undefined symbol '" + token + "'";
+                return false;
+            }
+
+            value = it->second;
+            return true;
+        }
+
+        uint16_t number = 0;
+
+        if (!parseNumber(token, number, 0xFFFF))
+        {
+            message = "Invalid number '" + token + "'";
+            return false;
+        }
+
+        value = number;
+        return true;
+    }
+};
+
+static bool evaluateExpression(
+    const std::string& text,
+    const std::unordered_map<std::string, uint16_t>& symbols,
+    uint16_t& value,
+    std::string& error
+)
+{
+    int64_t result = 0;
+    ExpressionParser parser(text, symbols);
+
+    if (!parser.evaluate(result, error))
+        return false;
+
+    if (result < 0 || result > 0xFFFF)
+    {
+        error = "Value " + std::to_string(result) + " is out of range (0-65535)";
+        return false;
+    }
+
+    value = static_cast<uint16_t>(result);
+    return true;
+}
+
 // Vx, Vy -> base | x<<8 | y<<4
 static bool encodeRegisterPair(
     uint16_t baseOpcode,
@@ -513,11 +742,13 @@ bool Chip8::firstPass(std::vector<SourceLine>& lines)
 
                 uint16_t value = 0;
 
-                if (!parseNumber(valueText, value, 0xFFFF))
+                std::string error;
+
+                if (!evaluateExpression(valueText, symbols, value, error))
                 {
-                    ERROR("%s:%zu: Invalid EQU value '%s'",
+                    ERROR("%s:%zu: Invalid EQU value '%s': %s",
                         source.file.c_str(), source.number,
-                        valueText.c_str());
+                        valueText.c_str(), error.c_str());
                     return false;
                 }
 
@@ -558,16 +789,13 @@ bool Chip8::firstPass(std::vector<SourceLine>& lines)
 
             uint16_t value = 0;
 
-            const auto symbol = symbols.find(operands[0]);
+            std::string error;
 
-            if (symbol != symbols.end())
+            if (!evaluateExpression(operands[0], symbols, value, error))
             {
-                value = symbol->second;
-            }
-            else if (!parseNumber(operands[0], value, 0xFFFF))
-            {
-                ERROR("%s:%zu: Invalid ORG value '%s'",
-                    source.file.c_str(), source.number, operands[0].c_str());
+                ERROR("%s:%zu: Invalid ORG value '%s': %s",
+                    source.file.c_str(), source.number,
+                    operands[0].c_str(), error.c_str());
                 return false;
             }
 
@@ -632,12 +860,18 @@ bool Chip8::resolveSymbols(
 {
     for (std::string& operand : operands)
     {
-        if (!isIdentifier(operand) ||
-            isRegister(operand) ||
-            isIndexRegister(operand))
+        if (isRegister(operand) ||
+            isIndexRegister(operand) ||
+            isMemoryIndex(operand))
         {
             continue;
         }
+
+        const bool hasOperator =
+            operand.find_first_of("+-*/%()") != std::string::npos;
+
+        if (!isIdentifier(operand) && !hasOperator)
+            continue;
 
         std::string upper = operand;
 
@@ -648,16 +882,17 @@ bool Chip8::resolveSymbols(
         if (isReservedWord(upper))
             continue;
 
-        const auto it = symbols.find(operand);
+        uint16_t value = 0;
+        std::string error;
 
-        if (it == symbols.end())
+        if (!evaluateExpression(operand, symbols, value, error))
         {
-            ERROR("%s:%zu: Undefined symbol '%s'",
-                source.file.c_str(), source.number, operand.c_str());
+            ERROR("%s:%zu: %s",
+                source.file.c_str(), source.number, error.c_str());
             return false;
         }
 
-        operand = std::to_string(it->second);
+        operand = std::to_string(value);
     }
 
     return true;
