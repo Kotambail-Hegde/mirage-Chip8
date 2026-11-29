@@ -4,6 +4,8 @@ CHIP-8 interpreter, assembler, disassembler, shared core, CLI and DLL/plugin.
 
 Right now only the assembler is implemented. The rest is listed under To do.
 
+The `.ch8` files it produces can be run in [Masquerade Emulator](https://github.com/Kotambail-Hegde/Masquerade-Emulator), a sister project that has a CHIP-8 core.
+
 ## Build
 
 Needs CMake 3.25+ and a C++23 compiler.
