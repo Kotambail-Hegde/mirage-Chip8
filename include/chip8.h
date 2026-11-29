@@ -65,9 +65,10 @@ private:
         const SourceLine& source
     ) const;
 
-    static bool matchLDImmediate(const std::vector<std::string>& operands);
-    static bool matchLDRegister(const std::vector<std::string>& operands);
-    static bool matchLDIndex(const std::vector<std::string>& operands);
+    static bool matchRegisterRegister(const std::vector<std::string>& operands);
+    static bool matchRegisterImmediate(const std::vector<std::string>& operands);
+    static bool matchIndexImmediate(const std::vector<std::string>& operands);
+
     static bool matchLDReadDelayTimer(const std::vector<std::string>& operands);
     static bool matchLDLoadDelayTimer(const std::vector<std::string>& operands);
     static bool matchLDLoadIndirect(const std::vector<std::string>& operands);
@@ -77,17 +78,9 @@ private:
     static bool matchLDFont(const std::vector<std::string>& operands);
     static bool matchLDBcd(const std::vector<std::string>& operands);
 
-    static bool matchADDImmediate(const std::vector<std::string>& operands);
-    static bool matchADDRegister(const std::vector<std::string>& operands);
     static bool matchADDIndex(const std::vector<std::string>& operands);
 
     static bool matchJPOffset(const std::vector<std::string>& operands);
-
-    static bool matchSEImmediate(const std::vector<std::string>& operands);
-    static bool matchSERegister(const std::vector<std::string>& operands);
-
-    static bool matchSNEImmediate(const std::vector<std::string>& operands);
-    static bool matchSNERegister(const std::vector<std::string>& operands);
 
     static bool encodeCLS(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
     static bool encodeRET(uint16_t baseOpcode, const std::vector<std::string>& operands, uint16_t& opcode);
@@ -137,19 +130,19 @@ private:
         } },
 
         { "SE",   {
-            { 0x3000, 2, 2, &Chip8::matchSEImmediate, &Chip8::encodeSE },
-            { 0x5000, 2, 2, &Chip8::matchSERegister,  &Chip8::encodeSE }
+            { 0x3000, 2, 2, &Chip8::matchRegisterImmediate, &Chip8::encodeSE },
+            { 0x5000, 2, 2, &Chip8::matchRegisterRegister,  &Chip8::encodeSE }
         } },
 
         { "SNE",  {
-            { 0x4000, 2, 2, &Chip8::matchSNEImmediate, &Chip8::encodeSNE },
-            { 0x9000, 2, 2, &Chip8::matchSNERegister,  &Chip8::encodeSNE }
+            { 0x4000, 2, 2, &Chip8::matchRegisterImmediate, &Chip8::encodeSNE },
+            { 0x9000, 2, 2, &Chip8::matchRegisterRegister,  &Chip8::encodeSNE }
         } },
 
         { "LD",   {
-            { 0x6000, 2, 2, &Chip8::matchLDImmediate,       &Chip8::encodeLD },
-            { 0x8000, 2, 2, &Chip8::matchLDRegister,        &Chip8::encodeLD },
-            { 0xA000, 2, 2, &Chip8::matchLDIndex,           &Chip8::encodeLD },
+            { 0x6000, 2, 2, &Chip8::matchRegisterImmediate, &Chip8::encodeLD },
+            { 0x8000, 2, 2, &Chip8::matchRegisterRegister,  &Chip8::encodeLD },
+            { 0xA000, 2, 2, &Chip8::matchIndexImmediate,    &Chip8::encodeLD },
             { 0xF007, 2, 2, &Chip8::matchLDReadDelayTimer,  &Chip8::encodeLD },
             { 0xF015, 2, 2, &Chip8::matchLDLoadDelayTimer,  &Chip8::encodeLD },
             { 0xF018, 2, 2, &Chip8::matchLDLoadSoundTimer,  &Chip8::encodeLD },
@@ -161,8 +154,8 @@ private:
         } },
 
         { "ADD",  {
-            { 0x7000, 2, 2, &Chip8::matchADDImmediate, &Chip8::encodeADD },
-            { 0x8004, 2, 2, &Chip8::matchADDRegister,  &Chip8::encodeADD },
+            { 0x7000, 2, 2, &Chip8::matchRegisterImmediate, &Chip8::encodeADD },
+            { 0x8004, 2, 2, &Chip8::matchRegisterRegister,  &Chip8::encodeADD },
             { 0xF01E, 2, 2, &Chip8::matchADDIndex,     &Chip8::encodeADD }
         } },
 

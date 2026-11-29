@@ -128,5 +128,4 @@ mc8 -test 12       # one test
 Assembler:
 - Expressions in `EQU` (`A EQU B + 1`)
 - Include-once, so the same file can be included twice
-- Share the duplicated operand matchers (`LD`/`ADD`/`SE`/`SNE` register and immediate forms)
 - Expected-failure tests only check that assembly fails, not which error

@@ -114,6 +114,14 @@ static bool isBcd(const std::string& operand)
         std::toupper(static_cast<unsigned char>(operand[0])) == 'B';
 }
 
+// Symbols and expressions are already numbers by the time matchers run
+static bool isNumberLiteral(const std::string& operand)
+{
+    return !operand.empty() &&
+        (std::isdigit(static_cast<unsigned char>(operand[0])) ||
+            operand[0] == '$');
+}
+
 // OPERAND PARSING HELPERS
 
 static bool parseRegister(const std::string& operand, uint16_t& index)
@@ -657,29 +665,28 @@ bool Chip8::resolveSymbols(
 
 // MATCHERS
 
-bool Chip8::matchLDImmediate(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        !isRegister(operands[1]) &&
-        !isIndexRegister(operands[1]) &&
-        !isMemoryIndex(operands[1]) &&
-        !isDelayTimer(operands[1]) &&
-        !isKey(operands[1]);
-}
-
-bool Chip8::matchLDRegister(const std::vector<std::string>& operands)
+// Vx, Vy
+bool Chip8::matchRegisterRegister(const std::vector<std::string>& operands)
 {
     return operands.size() == 2 &&
         isRegister(operands[0]) &&
         isRegister(operands[1]);
 }
 
-bool Chip8::matchLDIndex(const std::vector<std::string>& operands)
+// Vx, number
+bool Chip8::matchRegisterImmediate(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isRegister(operands[0]) &&
+        isNumberLiteral(operands[1]);
+}
+
+// I, number
+bool Chip8::matchIndexImmediate(const std::vector<std::string>& operands)
 {
     return operands.size() == 2 &&
         isIndexRegister(operands[0]) &&
-        !isRegister(operands[1]);
+        isNumberLiteral(operands[1]);
 }
 
 // Fx07
@@ -746,20 +753,6 @@ bool Chip8::matchLDBcd(const std::vector<std::string>& operands)
         isRegister(operands[1]);
 }
 
-bool Chip8::matchADDImmediate(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        !isRegister(operands[1]);
-}
-
-bool Chip8::matchADDRegister(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        isRegister(operands[1]);
-}
-
 // ADD I, Vx
 bool Chip8::matchADDIndex(const std::vector<std::string>& operands)
 {
@@ -776,34 +769,6 @@ bool Chip8::matchJPOffset(const std::vector<std::string>& operands)
     return operands.size() == 2 &&
         parseRegister(operands[0], x) &&
         x == 0;
-}
-
-bool Chip8::matchSEImmediate(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        !isRegister(operands[1]);
-}
-
-bool Chip8::matchSERegister(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        isRegister(operands[1]);
-}
-
-bool Chip8::matchSNEImmediate(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        !isRegister(operands[1]);
-}
-
-bool Chip8::matchSNERegister(const std::vector<std::string>& operands)
-{
-    return operands.size() == 2 &&
-        isRegister(operands[0]) &&
-        isRegister(operands[1]);
 }
 
 // INSTRUCTION ENCODERS
