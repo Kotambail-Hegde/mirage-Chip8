@@ -73,6 +73,13 @@ static bool isIndexRegister(const std::string& operand)
         std::toupper(static_cast<unsigned char>(operand[0])) == 'I';
 }
 
+static bool isDelayTimer(const std::string& operand)
+{
+    return operand.size() == 2 &&
+        std::toupper(static_cast<unsigned char>(operand[0])) == 'D' &&
+        std::toupper(static_cast<unsigned char>(operand[1])) == 'T';
+}
+
 // "[I]"
 static bool isMemoryIndex(const std::string& operand)
 {
@@ -631,7 +638,8 @@ bool Chip8::matchLDImmediate(const std::vector<std::string>& operands)
         isRegister(operands[0]) &&
         !isRegister(operands[1]) &&
         !isIndexRegister(operands[1]) &&
-        !isMemoryIndex(operands[1]);
+        !isMemoryIndex(operands[1]) &&
+        !isDelayTimer(operands[1]);
 }
 
 bool Chip8::matchLDRegister(const std::vector<std::string>& operands)
@@ -646,6 +654,22 @@ bool Chip8::matchLDIndex(const std::vector<std::string>& operands)
     return operands.size() == 2 &&
         isIndexRegister(operands[0]) &&
         !isRegister(operands[1]);
+}
+
+// Fx07
+bool Chip8::matchLDReadDelayTimer(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isRegister(operands[0]) &&
+        isDelayTimer(operands[1]);
+}
+
+// Fx15
+bool Chip8::matchLDLoadDelayTimer(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isDelayTimer(operands[0]) &&
+        isRegister(operands[1]);
 }
 
 // LD Vx, [I]
@@ -675,6 +699,14 @@ bool Chip8::matchADDRegister(const std::vector<std::string>& operands)
 {
     return operands.size() == 2 &&
         isRegister(operands[0]) &&
+        isRegister(operands[1]);
+}
+
+// ADD I, Vx
+bool Chip8::matchADDIndex(const std::vector<std::string>& operands)
+{
+    return operands.size() == 2 &&
+        isIndexRegister(operands[0]) &&
         isRegister(operands[1]);
 }
 
@@ -833,6 +865,36 @@ bool Chip8::encodeLD(
         return true;
     }
 
+    case 0xF007: // LD Vx, DT -> Fx07
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !parseRegister(operands[0], x) ||
+            !isDelayTimer(operands[1]))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
+    case 0xF015: // LD DT, Vx -> Fx15
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !isDelayTimer(operands[0]) ||
+            !parseRegister(operands[1], x))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
     case 0xF065: // LD Vx, [I] -> Fx65
     {
         uint16_t x = 0;
@@ -874,12 +936,32 @@ bool Chip8::encodeADD(
     uint16_t& opcode
 )
 {
-    // ADD Vx, byte -> 7xkk
-    if (baseOpcode == 0x7000)
+    switch (baseOpcode)
+    {
+    case 0x7000: // ADD Vx, byte -> 7xkk
         return encodeRegisterByte(baseOpcode, operands, opcode);
 
-    // ADD Vx, Vy -> 8xy4
-    return encodeRegisterPair(baseOpcode, operands, opcode);
+    case 0x8004: // ADD Vx, Vy -> 8xy4
+        return encodeRegisterPair(baseOpcode, operands, opcode);
+
+    case 0xF01E: // ADD I, Vx -> Fx1E
+    {
+        uint16_t x = 0;
+
+        if (operands.size() != 2 ||
+            !isIndexRegister(operands[0]) ||
+            !parseRegister(operands[1], x))
+        {
+            return false;
+        }
+
+        opcode = static_cast<uint16_t>(baseOpcode | (x << 8));
+        return true;
+    }
+
+    default:
+        return false;
+    }
 }
 
 bool Chip8::encodeOR(

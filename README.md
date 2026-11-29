@@ -44,6 +44,68 @@ Log levels: `-q` errors only, default is errors/warnings/info, `-v` verbose, `-v
 - Log levels, from quiet to debug
 - Built-in regression tests
 
+## Supported instructions
+
+| Instruction | Opcode |
+|---|---|
+| `CLS` | 00E0 |
+| `RET` | 00EE |
+| `JP addr` | 1nnn |
+| `JP V0, addr` | Bnnn |
+| `CALL addr` | 2nnn |
+| `SE Vx, byte` | 3xkk |
+| `SE Vx, Vy` | 5xy0 |
+| `SNE Vx, byte` | 4xkk |
+| `SNE Vx, Vy` | 9xy0 |
+| `LD Vx, byte` | 6xkk |
+| `LD Vx, Vy` | 8xy0 |
+| `LD I, addr` | Annn |
+| `LD Vx, [I]` | Fx65 |
+| `LD [I], Vx` | Fx55 |
+| `LD Vx, DT` | Fx07 |
+| `LD DT, Vx` | Fx15 |
+| `ADD Vx, byte` | 7xkk |
+| `ADD Vx, Vy` | 8xy4 |
+| `ADD I, Vx` | Fx1E |
+| `OR Vx, Vy` | 8xy1 |
+| `AND Vx, Vy` | 8xy2 |
+| `XOR Vx, Vy` | 8xy3 |
+| `SUB Vx, Vy` | 8xy5 |
+| `SHR Vx` or `SHR Vx, Vy` | 8xy6 |
+| `SHL Vx` or `SHL Vx, Vy` | 8xyE |
+| `RND Vx, byte` | Cxkk |
+| `DRW Vx, Vy, n` | Dxyn |
+| `SKP Vx` | Ex9E |
+| `SKNP Vx` | ExA1 |
+
+Directives:
+
+| Directive | What it does |
+|---|---|
+| `NAME:` | defines a label |
+| `NAME EQU value` | defines a constant |
+| `DB v, v, ...` | emits bytes |
+| `DW v, v, ...` | emits 16-bit words (big-endian) |
+| `ORG addr` | sets the address of the lines after it (0x200 to 0xFFF) |
+| `.include "file"` | inserts another file |
+
+Mnemonics are uppercase. Registers, `I` and `[I]` are not case-sensitive. Numbers can be decimal, `0x12`, `$12` or `0b1010`. A label or constant can be used wherever a number is expected. Comments start with `;`.
+
+Instructions that are not supported yet are listed under To do.
+
+## Example
+
+```
+; counts V0 up to 10 then returns
+        LD V0, 0
+LOOP:   ADD V0, 1
+        SE V0, LIMIT
+        JP LOOP
+        RET
+
+LIMIT   EQU 10
+```
+
 ## Tests
 
 Tests are in `tests/assembler`. Each `.asm` is assembled and the output is compared byte for byte with the `.ref` file next to it.
@@ -59,8 +121,7 @@ mc8 -test 12       # one test
 
 Assembler:
 - `SYS`, `SUBN`
-- `LD Vx, DT`, `LD Vx, K`, `LD DT, Vx`, `LD ST, Vx`, `LD F, Vx`, `LD B, Vx`
-- `ADD I, Vx`
+- `LD Vx, K`, `LD ST, Vx`, `LD F, Vx`, `LD B, Vx`
 - Expressions in `EQU` (`A EQU B + 1`)
 - Include-once, so the same file can be included twice
 - Share the duplicated operand matchers (`LD`/`ADD`/`SE`/`SNE` register and immediate forms)

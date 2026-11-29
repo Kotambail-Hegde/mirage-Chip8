@@ -68,11 +68,14 @@ private:
     static bool matchLDImmediate(const std::vector<std::string>& operands);
     static bool matchLDRegister(const std::vector<std::string>& operands);
     static bool matchLDIndex(const std::vector<std::string>& operands);
+    static bool matchLDReadDelayTimer(const std::vector<std::string>& operands);
+    static bool matchLDLoadDelayTimer(const std::vector<std::string>& operands);
     static bool matchLDLoadIndirect(const std::vector<std::string>& operands);
     static bool matchLDStoreIndirect(const std::vector<std::string>& operands);
 
     static bool matchADDImmediate(const std::vector<std::string>& operands);
     static bool matchADDRegister(const std::vector<std::string>& operands);
+    static bool matchADDIndex(const std::vector<std::string>& operands);
 
     static bool matchJPOffset(const std::vector<std::string>& operands);
 
@@ -134,16 +137,19 @@ private:
         } },
 
         { "LD",   {
-            { 0x6000, 2, 2, &Chip8::matchLDImmediate,     &Chip8::encodeLD },
-            { 0x8000, 2, 2, &Chip8::matchLDRegister,      &Chip8::encodeLD },
-            { 0xA000, 2, 2, &Chip8::matchLDIndex,         &Chip8::encodeLD },
-            { 0xF065, 2, 2, &Chip8::matchLDLoadIndirect,  &Chip8::encodeLD },
-            { 0xF055, 2, 2, &Chip8::matchLDStoreIndirect, &Chip8::encodeLD }
+            { 0x6000, 2, 2, &Chip8::matchLDImmediate,       &Chip8::encodeLD },
+            { 0x8000, 2, 2, &Chip8::matchLDRegister,        &Chip8::encodeLD },
+            { 0xA000, 2, 2, &Chip8::matchLDIndex,           &Chip8::encodeLD },
+            { 0xF007, 2, 2, &Chip8::matchLDReadDelayTimer,  &Chip8::encodeLD },
+            { 0xF015, 2, 2, &Chip8::matchLDLoadDelayTimer,  &Chip8::encodeLD },
+            { 0xF065, 2, 2, &Chip8::matchLDLoadIndirect,    &Chip8::encodeLD },
+            { 0xF055, 2, 2, &Chip8::matchLDStoreIndirect,   &Chip8::encodeLD }
         } },
 
         { "ADD",  {
             { 0x7000, 2, 2, &Chip8::matchADDImmediate, &Chip8::encodeADD },
-            { 0x8004, 2, 2, &Chip8::matchADDRegister,  &Chip8::encodeADD }
+            { 0x8004, 2, 2, &Chip8::matchADDRegister,  &Chip8::encodeADD },
+            { 0xF01E, 2, 2, &Chip8::matchADDIndex,     &Chip8::encodeADD }
         } },
 
         { "OR",   {
