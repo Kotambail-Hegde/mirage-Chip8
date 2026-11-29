@@ -1,0 +1,3 @@
+// Minimal, portable resource file (no Windows SDK dependency)
+
+1 ICON "Mirage-Chip8.ico"

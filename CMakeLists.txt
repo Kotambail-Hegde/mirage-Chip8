@@ -73,6 +73,11 @@ target_compile_definitions(mirage_chip8_cli
         MC8_TEST_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/tests/assembler"
 )
 
+if(WIN32)
+    enable_language(RC)
+    target_sources(mirage_chip8_cli PRIVATE resources/mc8.rc)
+endif()
+
 target_link_libraries(mirage_chip8_cli
     PRIVATE
         mirage_chip8_core
