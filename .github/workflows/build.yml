@@ -7,6 +7,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (leave empty for build only)'
+        required: false
+        type: string
 
 concurrency:
   group: build-${{ github.ref }}
@@ -17,7 +22,8 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     permissions:
-      contents: write
+      contents: read
+
     strategy:
       fail-fast: false
       matrix:
@@ -26,6 +32,7 @@ jobs:
             os: ubuntu-latest
             exe: build/mc8
             files: build/mc8 build/libmc8.so
+
           - name: windows-x64
             os: windows-latest
             exe: build/Release/mc8.exe
@@ -49,25 +56,19 @@ jobs:
         run: |
           mkdir dist
           cp ${{ matrix.files }} dist/
-          cd dist
-          cmake -E tar cf ../mirage-chip8-${{ matrix.name }}.zip --format=zip -- *
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload Binaries
+        uses: actions/upload-artifact@v4
         with:
           name: mirage-chip8-${{ matrix.name }}
-          path: mirage-chip8-${{ matrix.name }}.zip
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: mirage-chip8-${{ matrix.name }}.zip
+          path: dist/
+          if-no-files-found: error
 
   wasm:
     name: emscripten
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
@@ -87,16 +88,80 @@ jobs:
         run: |
           mkdir dist
           cp build/mc8.js build/mc8.wasm dist/
-          cd dist
-          cmake -E tar cf ../mirage-chip8-wasm.zip --format=zip -- *
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload Binaries
+        uses: actions/upload-artifact@v4
         with:
           name: mirage-chip8-wasm
-          path: mirage-chip8-wasm.zip
+          path: dist/
+          if-no-files-found: error
 
-      - name: Attach to release
-        if: github.event_name == 'release'
+  release:
+    name: Publish Release Binaries
+    runs-on: ubuntu-latest
+    needs: [native, wasm]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mirage-chip8-*
+          path: release
+          merge-multiple: true
+
+      - name: Rename Binaries
+        shell: bash
+        env:
+          TAG_NAME: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          cd release
+
+          for FILE in *; do
+            case "$FILE" in
+              mc8.exe)
+                mv "$FILE" "mc8-windows-${TAG_NAME}.exe"
+                ;;
+              mc8.dll)
+                mv "$FILE" "mc8-windows-${TAG_NAME}.dll"
+                ;;
+              mc8)
+                mv "$FILE" "mc8-linux-${TAG_NAME}"
+                ;;
+              libmc8.so)
+                mv "$FILE" "mc8-linux-${TAG_NAME}.so"
+                ;;
+              mc8.js)
+                mv "$FILE" "mc8-wasm-${TAG_NAME}.js"
+                ;;
+              mc8.wasm)
+                mv "$FILE" "mc8-wasm-${TAG_NAME}.wasm"
+                ;;
+            esac
+          done
+
+          echo "=== Release binaries ==="
+          ls -lh
+
+          if [ -z "$(ls -A)" ]; then
+            echo "Error: No binaries found."
+            exit 1
+          fi
+
+      - name: Generate Checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Upload Assets to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: mirage-chip8-wasm.zip
+          tag_name: ${{ inputs.tag || github.event.release.tag_name }}
+          files: |
+            release/*
+          overwrite_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
