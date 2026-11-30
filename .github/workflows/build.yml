@@ -7,11 +7,6 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag (leave empty for build only)'
-        required: false
-        type: string
 
 concurrency:
   group: build-${{ github.ref }}
@@ -99,8 +94,8 @@ jobs:
   release:
     name: Publish Release Binaries
     runs-on: ubuntu-latest
-    needs: [native, wasm]
-    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    needs: [native]
+    if: github.event_name == 'release'
 
     permissions:
       contents: write
@@ -110,58 +105,28 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: mirage-chip8-*
+          pattern: mirage-chip8-*-x64
           path: release
           merge-multiple: true
 
-      - name: Rename Binaries
-        shell: bash
-        env:
-          TAG_NAME: ${{ inputs.tag || github.event.release.tag_name }}
+      - name: Rename Linux Shared Library
         run: |
           cd release
-
-          for FILE in *; do
-            case "$FILE" in
-              mc8.exe)
-                mv "$FILE" "mc8-windows-${TAG_NAME}.exe"
-                ;;
-              mc8.dll)
-                mv "$FILE" "mc8-windows-${TAG_NAME}.dll"
-                ;;
-              mc8)
-                mv "$FILE" "mc8-linux-${TAG_NAME}"
-                ;;
-              libmc8.so)
-                mv "$FILE" "mc8-linux-${TAG_NAME}.so"
-                ;;
-              mc8.js)
-                mv "$FILE" "mc8-wasm-${TAG_NAME}.js"
-                ;;
-              mc8.wasm)
-                mv "$FILE" "mc8-wasm-${TAG_NAME}.wasm"
-                ;;
-            esac
-          done
-
-          echo "=== Release binaries ==="
-          ls -lh
-
-          if [ -z "$(ls -A)" ]; then
-            echo "Error: No binaries found."
-            exit 1
-          fi
+          mv libmc8.so mc8.so
 
       - name: Generate Checksums
         run: |
           cd release
-          sha256sum * > SHA256SUMS.txt
+          sha256sum mc8.exe mc8.dll mc8 mc8.so > SHA256SUMS.txt
 
       - name: Upload Assets to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || github.event.release.tag_name }}
           files: |
-            release/*
+            release/mc8.exe
+            release/mc8.dll
+            release/mc8
+            release/mc8.so
+            release/SHA256SUMS.txt
           overwrite_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
