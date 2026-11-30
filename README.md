@@ -1,9 +1,9 @@
 # mirage-Chip8
 
 [![Releases](https://img.shields.io/github/v/release/Kotambail-Hegde/mirage-Chip8?style=flat&label=Release)](https://github.com/Kotambail-Hegde/mirage-Chip8/releases/latest)
-[![Linux](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
-[![Windows](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
-[![Emscripten](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+[![Linux](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=main&label=Linux)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+[![Windows](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=main&label=Windows)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+[![Emscripten](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=main&label=Emscripten)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
 ---
 
 CHIP-8 interpreter, assembler, disassembler, shared core, CLI and DLL/plugin.
