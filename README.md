@@ -1,6 +1,6 @@
 # mirage-Chip8
 
-[![Releases](https://img.shields.io/badge/download-releases-green?style=flat-square)](https://github.com/Kotambail-Hegde/mirage-Chip8/releases)
+[![Releases](https://img.shields.io/github/v/release/Kotambail-Hegde/mirage-Chip8?style=flat&label=Release)](https://github.com/Kotambail-Hegde/mirage-Chip8/releases/latest)
 [![Linux](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
 [![Windows](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
 [![Emscripten](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
