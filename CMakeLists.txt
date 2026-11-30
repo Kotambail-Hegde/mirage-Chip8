@@ -2,7 +2,6 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(mirage-Chip8
-    VERSION 0.1.0
     DESCRIPTION "CHIP-8 interpreter and assembler"
     LANGUAGES CXX
 )

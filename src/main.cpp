@@ -108,11 +108,23 @@ static void printUsage()
     std::printf("Usage:\n");
     std::printf("  mc8 [-q | -v | -vv] <input.asm> [-o output.ch8]\n");
     std::printf("  mc8 [-q | -v | -vv] -test [all | test_number]\n");
+    std::printf("  mc8 --version\n");
     std::printf("  mc8 -clean\n");
 }
 
 int main(int argc, char* argv[])
 {
+    for (int i = 1; i < argc; ++i)
+    {
+        const std::string argument = argv[i];
+
+        if (argument == "--version" || argument == "-V")
+        {
+            std::printf("%.4f\n", Chip8::version());
+            return 0;
+        }
+    }
+
     parseLogOptions(argc, argv);
 
     if (argc < 2 || argc > 4)

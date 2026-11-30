@@ -25,6 +25,7 @@ Targets:
 ```
 mc8 [-q | -v | -vv] <input.asm> [-o output.ch8]
 mc8 [-q | -v | -vv] -test [all | test_number]
+mc8 --version
 ```
 
 If `-o` is not given, the output is the input name with a `.ch8` extension.

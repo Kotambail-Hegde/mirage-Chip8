@@ -7,6 +7,8 @@
 #include <unordered_map>
 #include <vector>
 
+#define VERSION 0.1000f
+
 class Chip8
 {
 private:
@@ -207,6 +209,11 @@ private:
 public:
 
     void initialize();
+
+    static const float version() 
+    {
+		return VERSION;
+    }
 
     bool assemble(
         const std::filesystem::path& inputPath,
