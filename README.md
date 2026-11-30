@@ -1,15 +1,16 @@
 # mirage-Chip8
 
+[![Releases](https://img.shields.io/badge/download-releases-green?style=flat-square)](https://github.com/Kotambail-Hegde/mirage-Chip8/releases)
+[![Linux](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Linux)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+[![Windows](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Windows)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+[![Emscripten](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Emscripten)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
+---
+
 CHIP-8 interpreter, assembler, disassembler, shared core, CLI and DLL/plugin.
 
 Right now only the assembler is implemented. The rest is listed under To do.
 
 The `.ch8` files it produces can be run in [Masquerade Emulator](https://github.com/Kotambail-Hegde/Masquerade-Emulator), a sister project that has a CHIP-8 core.
-
-[![Releases](https://img.shields.io/badge/download-releases-green?style=flat-square)](https://github.com/Kotambail-Hegde/mirage-Chip8/releases)
-[![Linux](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Linux)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
-[![Windows](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Windows)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
-[![Emscripten](https://img.shields.io/github/actions/workflow/status/Kotambail-Hegde/mirage-Chip8/build.yml?branch=master&label=Emscripten)](https://github.com/Kotambail-Hegde/mirage-Chip8/actions/workflows/build.yml)
 
 ## Build
 
